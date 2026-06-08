@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nebeské Pekařství - objednávka</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        /* Hlavička s logem */
+        .header {
+            background: linear-gradient(135deg, #0f3460 0%, #1a1a2e 100%);
+            padding: 25px 40px;
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            border-bottom: 4px solid #f9a826;
+        }
+
+        .logo {
+            width: 80px;
+            height: 80px;
+            background: radial-gradient(circle at 30% 30%, #f9a826, #e67e22);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 20px rgba(249, 168, 38, 0.5);
+        }
+
+        .logo span {
+            font-size: 50px;
+        }
+
+        .company-name h1 {
+            color: white;
+            font-size: 32px;
+            letter-spacing: 2px;
+        }
+
+        .company-name p {
+            color: #f9a826;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        /* Obsah */
+        .content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            padding: 40px;
+        }
+
+        /* Produkty */
+        .products-section {
+            flex: 2;
+            min-width: 280px;
+        }
+
+        .products-section h2 {
+            color: #0f3460;
+            margin-bottom: 20px;
+            border-left: 4px solid #f9a826;
+            padding-left: 15px;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .product-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            border-color: #f9a826;
+        }
+
+        .product-name {
+            font-size: 18px;
+            font-weight: bold;
+            color: #0f3460;
+            margin-bottom: 10px;
+        }
+
+        .product-price {
+            font-size: 24px;
+            color: #e67e22;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .product-price small {
+            font-size: 12px;
+        }
+
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .quantity-control button {
+            width: 35px;
+            height: 35px;
+            border: none;
+            border-radius: 50%;
+            background: #0f3460;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .quantity-control button:hover {
+            background: #f9a826;
+        }
+
+        .quantity-control span {
+            font-size: 18px;
+            font-weight: bold;
+            min-width: 30px;
+        }
+
+        /* Košík a formulář */
+        .order-section {
+            flex: 1.2;
+            min-width: 300px;
+            background: #f8f9fa;
+            border-radius: 20px;
+            padding: 25px;
+        }
+
+        .order-section h2 {
+            color: #0f3460;
+            margin-bottom: 20px;
+            border-left: 4px solid #f9a826;
+            padding-left: 15px;
+        }
+
+        .cart-items {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .cart-summary {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            font-size: 18px;
+        }
+
+        .summary-row.total {
+            font-weight: bold;
+            font-size: 22px;
+            color: #e67e22;
+            border-top: 2px solid #e0e0e0;
+            margin-top: 10px;
+            padding-top: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #0f3460;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #f9a826;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #f9a826, #e67e22);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .btn-submit:hover {
+            transform: scale(1.02);
+        }
+
+        .error {
+            color: red;
+            font-size: 12px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            background: #0f3460;
+            color: white;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">
+                <span>🌙🥖</span>
+            </div>
+            <div class="company-name">
+                <h1>NEBESKÉ PEKAŘSTVÍ</h1>
+                <p>✨ Ručně kynuté pečivo pod hvězdami ✨</p>
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="products-section">
+                <h2>🍞 Naše pečivo</h2>
+                <div id="productsGrid" class="products-grid">
+                    Načítání produktů...
+                </div>
+            </div>
+
+            <div class="order-section">
+                <h2>🛒 Váš košík</h2>
+                <div id="cart" class="cart-items">
+                    Košík je prázdný
+                </div>
+                <div class="cart-summary">
+                    <div class="summary-row">
+                        <span>Celkem kusů:</span>
+                        <span id="totalQty">0</span>
+                    </div>
+                    <div class="summary-row total">
+                        <span>Celková cena:</span>
+                        <span id="totalPrice">0 Kč</span>
+                    </div>
+                </div>
+
+                <h2>📝 Kontaktní údaje</h2>
+                <div class="form-group">
+                    <label>Jméno a příjmení *</label>
+                    <input type="text" id="name" placeholder="Jan Novák">
+                </div>
+                <div class="form-group">
+                    <label>E-mail *</label>
+                    <input type="email" id="email" placeholder="jan.novak@email.cz">
+                </div>
+                <div class="form-group">
+                    <label>Telefon *</label>
+                    <input type="tel" id="phone" placeholder="+420 123 456 789">
+                </div>
+                <button class="btn-submit" onclick="sendOrder()">📧 ODESLAT OBJEDNÁVKU</button>
+                <div id="errorMsg" class="error"></div>
+            </div>
+        </div>
+        <footer>
+            © 2025 Nebeské Pekařství - Studentská firma
+        </footer>
+    </div>
+
+    <script>
+        // Produkty (načtené přímo v kódu - pro jistotu, aby to fungovalo i bez CSV)
+        let products = [
+            { id: 1, name: "🌙 Měsíční bochánek", price: 45 },
+            { id: 2, name: "🥐 Máslová croissanta", price: 39 },
+            { id: 3, name: "🍞 Levandulový chléb", price: 75 },
+            { id: 4, name: "🥖 Křupavý rohlík", price: 12 },
+            { id: 5, name: "⭐ Hvězdný závin", price: 89 },
+            { id: 6, name: "🌾 Ořechová štola", price: 99 },
+            { id: 7, name: "🍯 Medový perník", price: 54 }
+        ];
+        
+        let cart = new Array(products.length).fill(0);
+        
+        // Funkce pro zobrazení produktů
+        function displayProducts() {
+            const grid = document.getElementById('productsGrid');
+            grid.innerHTML = '';
+            
+            products.forEach((product, index) => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.innerHTML = `
+                    <div class="product-name">${product.name}</div>
+                    <div class="product-price">${product.price} Kč <small>/ ks</small></div>
+                    <div class="quantity-control">
+                        <button onclick="changeQuantity(${index}, -1)">-</button>
+                        <span id="qty-${index}">${cart[index]}</span>
+                        <button onclick="changeQuantity(${index}, 1)">+</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+        
+        // Funkce pro změnu množství
+        function changeQuantity(index, change) {
+            const newValue = cart[index] + change;
+            if (newValue >= 0) {
+                cart[index] = newValue;
+                updateCartDisplay();
+                // Aktualizace zobrazeného množství u produktu
+                const qtySpan = document.getElementById(`qty-${index}`);
+                if (qtySpan) qtySpan.textContent = cart[index];
+            }
+        }
+        
+        // Funkce pro aktualizaci košíku
+        function updateCartDisplay() {
+            const cartDiv = document.getElementById('cart');
+            let totalQty = 0;
+            let totalPrice = 0;
+            let cartHtml = '';
+            
+            for (let i = 0; i < products.length; i++) {
+                if (cart[i] > 0) {
+                    const itemTotal = cart[i] * products[i].price;
+                    totalQty += cart[i];
+                    totalPrice += itemTotal;
+                    cartHtml += `
+                        <div class="cart-item">
+                            <span>${products[i].name} x${cart[i]}</span>
+                            <span>${itemTotal} Kč</span>
+                        </div>
+                    `;
+                }
+            }
+            
+            if (cartHtml === '') {
+                cartDiv.innerHTML = 'Košík je prázdný';
+            } else {
+                cartDiv.innerHTML = cartHtml;
+            }
+            
+            document.getElementById('totalQty').textContent = totalQty;
+            document.getElementById('totalPrice').textContent = totalPrice + ' Kč';
+        }
+        
+        // Funkce pro odeslání objednávky
+        function sendOrder() {
+            // Získání hodnot z formuláře
+            const name = document.getElementById('name').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const errorDiv = document.getElementById('errorMsg');
+            
+            // Validace
+            if (!name) {
+                errorDiv.textContent = '❌ Zadejte prosím své jméno a příjmení';
+                errorDiv.style.display = 'block';
+                return;
+            }
+            
+            if (!email || !email.includes('@')) {
+                errorDiv.textContent = '❌ Zadejte prosím platný e-mail';
+                errorDiv.style.display = 'block';
+                return;
+            }
+            
+            if (!phone || phone.length < 6) {
+                errorDiv.textContent = '❌ Zadejte prosím platné telefonní číslo';
+                errorDiv.style.display = 'block';
+                return;
+            }
+            
+            // Kontrola, zda je něco v košíku
+            let totalQty = 0;
+            let totalPrice = 0;
+            let orderItems = '';
+            
+            for (let i = 0; i < products.length; i++) {
+                if (cart[i] > 0) {
+                    totalQty += cart[i];
+                    totalPrice += cart[i] * products[i].price;
+                    orderItems += `${products[i].name}: ${cart[i]} ks = ${cart[i] * products[i].price} Kč\n`;
+                }
+            }
+            
+            if (totalQty === 0) {
+                errorDiv.textContent = '❌ Váš košík je prázdný, přidejte nějaké produkty';
+                errorDiv.style.display = 'block';
+                return;
+            }
+            
+            errorDiv.style.display = 'none';
+            
+            // Sestavení e-mailu
+            const subject = `OBJEDNÁVKA - Nebeské Pekařství - ${name}`;
+            const body = `Dobrý den,\n\nDěkujeme za vaši objednávku!\n\n--- DETAIL OBJEDNÁVKY ---\n${orderItems}\n\n📦 Celkem kusů: ${totalQty}\n💰 Celková cena: ${totalPrice} Kč\n\n--- KONTAKTNÍ ÚDAJE ---\nJméno: ${name}\nE-mail: ${email}\nTelefon: ${phone}\n\nDěkujeme za nákup v Nebeském Pekařství!\nTěšíme se na vás příště 🌙🥖`;
+            
+            // Otevření e-mailového klienta
+            window.location.href = `mailto:app@kostka-skola.cz?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+            
+            // Potvrzení pro uživatele
+            alert(`✓ Objednávka připravena!\n\nPočet položek: ${totalQty}\nCelkem: ${totalPrice} Kč\n\nOtevře se vám e-mailový klient. Stačí kliknout ODESLAT.`);
+        }
+        
+        // Inicializace
+        displayProducts();
+        updateCartDisplay();
+        
+        // Pokus o načtení CSV (volitelné)
+        async function loadCSV() {
+            try {
+                const response = await fetch('products.csv');
+                if (response.ok) {
+                    const text = await response.text();
+                    const lines = text.split('\n');
+                    const newProducts = [];
+                    for (let i = 1; i < lines.length; i++) {
+                        const line = lines[i].trim();
+                        if (line) {
+                            const parts = line.split(';');
+                            if (parts.length >= 2) {
+                                newProducts.push({
+                                    id: i,
+                                    name: parts[0].trim(),
+                                    price: parseInt(parts[1].trim())
+                                });
+                            }
+                        }
+                    }
+                    if (newProducts.length > 0) {
+                        products = newProducts;
+                        cart = new Array(products.length).fill(0);
+                        displayProducts();
+                        updateCartDisplay();
+                    }
+                }
+            } catch(e) {
+                console.log('CSV nebylo načteno, používám výchozí produkty');
+            }
+        }
+        
+        loadCSV();
+    </script>
+</body>
+</html>
